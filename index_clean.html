@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Connect — Verified Student Marketplace</title>
+<style>
+  :root{
+    --green:#008542; --green-dark:#006632; --green-light:#e8f6ee;
+    --ink:#15221b; --muted:#66766d; --line:#e2e9e4; --bg:#f4f7f5;
+    --amber:#f2a83b; --amber-dark:#a86200; --amber-light:#fff3e0;
+    --red:#d94841; --white:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,Helvetica,sans-serif;background:#e9efeb;color:var(--ink);-webkit-font-smoothing:antialiased}
+  .phone{width:100%;max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;box-shadow:0 0 40px rgba(0,0,0,.08)}
+  .top{background:var(--green);color:#fff;padding:20px 20px 16px;position:sticky;top:0;z-index:5}
+  .brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:-.4px}
+  .brand .mark{width:32px;height:32px;border-radius:10px;background:#fff;color:var(--green);display:grid;place-items:center;font-size:19px}
+  .brand small{display:block;font-size:10px;font-weight:500;opacity:.85;letter-spacing:.3px}
+  .verified-strip{margin-top:12px;background:rgba(255,255,255,.16);border-radius:9px;padding:7px 10px;font-size:11.5px;display:flex;align-items:center;gap:7px}
+  .search{width:100%;margin-top:12px;padding:11px 13px;border:0;border-radius:11px;font-size:13px;outline:none}
+  .chips{display:flex;gap:7px;overflow:auto;padding:12px 20px 2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11.5px;padding:7px 13px;border-radius:20px;cursor:pointer}
+  .chip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:bold}
+  .content{padding:14px 20px 100px}
+  .sec-title{font-size:14px;font-weight:800;margin:6px 0 10px;display:flex;justify-content:space-between;align-items:center}
+  .sec-title span{font-size:11px;color:var(--muted);font-weight:500}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:11px;box-shadow:0 2px 7px rgba(20,50,30,.04)}
+  .listing{display:flex;gap:12px;cursor:pointer;transition:transform .15s;position:relative}
+  .listing:active{transform:scale(.99)}
+  .thumb{width:78px;height:78px;border-radius:11px;display:grid;place-items:center;font-size:36px;flex:none;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .l-meta{flex:1;min-width:0}
+  .l-title{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .l-sub{font-size:11px;color:var(--muted);margin-top:4px}
+  .l-price{font-size:15px;font-weight:800;color:var(--green);margin-top:8px}
+  .badge{display:inline-flex;align-items:center;gap:3px;background:var(--green-light);color:var(--green-dark);font-size:9.5px;font-weight:bold;padding:3px 7px;border-radius:20px;margin-top:7px}
+  .badge.amber{background:var(--amber-light);color:var(--amber-dark)}
+  .hero{background:linear-gradient(135deg,#00733a,#00a653);color:#fff;border-radius:16px;padding:20px;margin-bottom:15px}
+  .hero h1{font-size:23px;line-height:1.15;letter-spacing:-.5px}
+  .hero p{font-size:12px;opacity:.9;margin-top:8px;line-height:1.5}
+  .hero .stat{display:flex;gap:18px;margin-top:16px}
+  .hero .stat b{font-size:20px;display:block}
+  .hero .stat small{font-size:10px;opacity:.85}
+  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px 13px;z-index:10}
+  .nav button{border:0;background:none;color:var(--muted);font-size:8.4px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;flex:1;width:auto;padding-left:0;padding-right:0}
+  .nav button.on{color:var(--green);font-weight:bold}
+  .nav .ic{font-size:20px}
+  .back{background:none;border:0;color:var(--green);font-size:13px;font-weight:bold;padding:0 0 12px;cursor:pointer}
+  .big-art{height:190px;border-radius:16px;display:grid;place-items:center;font-size:82px;margin-bottom:14px;overflow:hidden}
+  .big-art img{width:100%;height:100%;object-fit:cover}
+  .price-big{font-size:27px;font-weight:800;color:var(--green)}
+  .pill{display:inline-block;background:var(--green-light);color:var(--green-dark);border-radius:20px;padding:5px 10px;font-size:10.5px;font-weight:bold;margin-right:6px;margin-top:9px}
+  .pill.amber{background:var(--amber-light);color:var(--amber-dark)}
+  .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .box h3{font-size:13px;margin-bottom:9px}
+  .row{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px dashed var(--line);gap:10px}
+  .row:last-child{border-bottom:0}
+  .row b{color:var(--green);text-align:right}
+  .btn{width:100%;background:var(--green);color:#fff;border:0;border-radius:12px;padding:14px;font-size:14px;font-weight:bold;cursor:pointer;margin-top:8px}
+  .btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  label{display:block;font-size:11px;font-weight:bold;color:var(--muted);margin:11px 0 5px}
+  input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:#fff;outline:none}
+  input:focus,select:focus{border-color:var(--green)}
+  .step{display:flex;gap:6px;margin:4px 0 16px}
+  .step i{height:4px;flex:1;background:var(--line);border-radius:4px}
+  .step i.done{background:var(--green)}
+  .success{text-align:center;padding:26px 8px}
+  .success .tick{width:74px;height:74px;border-radius:50%;background:var(--green-light);color:var(--green);display:grid;place-items:center;font-size:39px;margin:0 auto 15px}
+  .success h2{font-size:20px}
+  .success p{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+  .code{font-family:monospace;letter-spacing:3px;background:var(--bg);border:1px dashed var(--green);padding:11px;border-radius:10px;font-size:17px;font-weight:bold;color:var(--green-dark);margin:15px 0}
+  .toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#14251b;color:#fff;padding:10px 16px;border-radius:22px;font-size:12px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+  .toast.show{opacity:1}
+  .note{font-size:10.5px;color:var(--muted);line-height:1.55;margin-top:10px}
+  .trade{border-left:4px solid var(--green)}
+  .trade .st{font-size:10px;font-weight:bold;color:var(--green)}
+  .profile-head{text-align:center;padding:12px 0 20px}
+  .avatar{width:68px;height:68px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:27px;font-weight:bold;margin:0 auto 10px}
+  .auth{padding:70px 22px 40px;text-align:center}
+  .auth-logo{width:66px;height:66px;border-radius:20px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:34px;font-weight:800;margin:0 auto 14px}
+  .auth h1{font-size:25px;letter-spacing:-.5px}
+  .auth>p{font-size:12px;color:var(--muted);margin-top:6px}
+  .tabs{display:flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;margin:26px 0 18px}
+  .tabs button{flex:1;border:0;background:none;padding:10px;font-size:13px;border-radius:9px;color:var(--muted);cursor:pointer;font-weight:bold}
+  .tabs button.on{background:var(--green);color:#fff}
+  .auth label{text-align:left}
+  label.upload,label.switch-row{margin:5px 0 0}
+  .upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1.5px dashed var(--green);border-radius:14px;background:var(--green-light);min-height:132px;color:var(--green-dark);cursor:pointer;overflow:hidden;padding:8px}
+  .upload img{width:100%;height:100%;max-height:190px;object-fit:cover;border-radius:8px}
+  .upload .up-ic{font-size:32px}
+  .upload small{font-size:10px;opacity:.72;text-align:center;padding:0 14px;font-weight:400;line-height:1.45}
+  .switch-row{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:11px;padding:11px;cursor:pointer;background:#fff}
+  .switch-row span{flex:1}
+  .switch-row b{display:block;font-size:11.5px;color:var(--ink)}
+  .switch-row small{display:block;font-size:10px;color:var(--muted);margin-top:3px;line-height:1.5;font-weight:400}
+  .switch-row input{width:auto;margin-top:2px;flex:none}
+  .fee-note{background:var(--green-light);color:var(--green-dark);border-radius:10px;padding:10px 11px;font-size:11px;line-height:1.5;margin-top:10px}
+  .bid-quick{display:flex;gap:8px;margin-top:8px}
+  .bid-quick .chip{flex:1;text-align:center}
+  .btn.demo{background:var(--amber);color:#3a2500;margin-top:16px}
+  .btn.demo:hover{filter:brightness(.96)}
+  .report-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 6px 20px rgba(20,50,30,.07);margin-bottom:12px}
+  .report-top{background:var(--green);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+  .report-top .mark{width:34px;height:34px;border-radius:10px;background:#fff;color:var(--green);display:grid;place-items:center;font-weight:800;font-size:19px}
+  .report-top b{display:block;font-size:13px;letter-spacing:.3px}
+  .report-top small{display:block;font-size:9px;opacity:.85;margin-top:2px;letter-spacing:.6px}
+  .rep-item{display:flex;gap:12px;align-items:center;padding:14px 16px 10px}
+  .rep-item .l-title{font-size:14px}
+  .rep-grade{display:flex;align-items:center;gap:12px;margin:0 16px 12px;border:1.5px solid;border-radius:12px;padding:12px}
+  .grade-big{width:48px;height:48px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800;flex:none}
+  .rep-grade b{font-size:14px;display:block}
+  .rep-grade small{font-size:11px;color:var(--muted);display:block;margin-top:4px;line-height:1.4}
+  .rep-code{background:var(--bg);margin:0 16px 12px;padding:9px 11px;border-radius:9px;font-size:11px;color:var(--muted)}
+  .rep-code b{font-family:monospace;color:var(--green-dark);font-size:13px;letter-spacing:1px}
+  .rep-rows,.rep-fee{padding:0 16px}
+  .rep-rows .row b{color:var(--ink);font-size:11.5px;text-align:left}
+  .rep-fee{margin-top:4px;border-top:1px dashed var(--line);padding-top:6px}
+  .rep-foot{background:var(--green-light);color:var(--green-dark);font-size:10px;line-height:1.6;padding:11px 16px;margin-top:12px}
+  .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .hub-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:transform .15s}
+  .hub-card:active{transform:scale(.98)}
+  .hub-card .hi{font-size:27px;display:block;margin-bottom:7px}
+  .hub-card b{font-size:12.5px;display:block}
+  .hub-card small{font-size:10px;color:var(--muted);display:block;margin-top:4px;line-height:1.45}
+  .seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:11px;padding:4px;margin-bottom:12px}
+  .seg button{flex:1;border:0;background:none;padding:8px 4px;font-size:11px;border-radius:8px;color:var(--muted);cursor:pointer;font-weight:bold}
+  .seg button.on{background:var(--green);color:#fff}
+  .mini{background:var(--bg);border-radius:11px;padding:12px;margin-top:10px}
+  .mini h4{font-size:12px;margin-bottom:6px}
+  .points-big{text-align:center;padding:6px 0 14px}
+  .points-big b{font-size:38px;color:var(--green);display:block;line-height:1}
+  .points-big small{font-size:11px;color:var(--muted)}
+  .stars{display:flex;gap:3px;margin-top:5px}
+  .stars button{border:0;background:none;font-size:19px;cursor:pointer;padding:0 2px;color:#d9a441}
+  .bundle-tag{background:var(--amber-light);color:var(--amber-dark);font-size:9px;font-weight:bold;padding:2px 6px;border-radius:12px;margin-left:5px}
+  .fee-table .row b{font-size:11.5px}
+  .fav-btn{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:17px;line-height:1;cursor:pointer;color:#b7c2ba;z-index:2;box-shadow:0 1px 5px rgba(0,0,0,.1)}
+  .fav-btn.on{color:var(--red)}
+  .sortbar{display:flex;align-items:center;gap:7px;padding:10px 20px 0;font-size:11px;color:var(--muted)}
+  .sortbar select{padding:6px 9px;font-size:11px;border-radius:9px;width:auto;flex:1}
+  .msg-list .card{padding:0}
+  .chat-thread{display:flex;flex-direction:column;gap:8px}
+  .bubble{max-width:82%;padding:9px 12px;border-radius:13px;font-size:12px;line-height:1.5;word-break:break-word}
+  .bubble.them{background:var(--bg);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:3px}
+  .bubble.me{background:var(--green);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+  .bubble .tm{display:block;font-size:9px;opacity:.65;margin-top:3px}
+  .chat-input-row{display:flex;gap:8px;margin-top:12px}
+  .chat-input-row input{flex:1}
+  .chat-input-row button{width:auto;margin:0;padding:11px 16px;white-space:nowrap}
+  @media(min-width:600px){.phone{margin:16px auto;min-height:calc(100vh - 32px);border-radius:24px;overflow:hidden}.nav{bottom:16px;border-radius:0 0 24px 24px}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div id="app"></div>
+  <div id="toast" class="toast"></div>
+  <div class="nav" id="nav"></div>
+</div>
+<script>
+const LISTINGS = [
+  {id:1,title:'Engineering Mathematics textbook',price:45,cat:'Books',emoji:'📘',bg:'#e7efff',seller:'Aina',faculty:'FPE',cond:'Like new',graduation:true,desc:'Barely used, no highlighting. Collection at Perpustakaan Tun Seri Lanang.'},
+  {id:2,title:'Dell Latitude laptop 8GB/256GB',price:780,cat:'Electronics',emoji:'💻',bg:'#e8f2ff',seller:'Rizal',faculty:'FST',cond:'Good',inspected:true,desc:'Battery healthy, charger included. Meet at Kolej Tun Dr Ismail guardhouse.'},
+  {id:3,title:'Hostel bedding set + pillow',price:30,cat:'Hostel',emoji:'🛏️',bg:'#fff0e5',seller:'Mei',faculty:'FPE',cond:'Clean',graduation:true,bundle:true,desc:'Washed and packed. Perfect for first-year students moving in. Bundle with a desk lamp for RM40.'},
+  {id:4,title:'Scientific calculator fx-570',price:35,cat:'Electronics',emoji:'🧮',bg:'#e6f6ee',seller:'Hafiz',faculty:'FPE',cond:'Like new',inspected:true,desc:'Approved for PFM3153 exams. Case included.'},
+  {id:5,title:'University hoodie size M',price:25,cat:'Fashion',emoji:'👕',bg:'#f0e9ff',seller:'Nina',faculty:'FBK',cond:'Good',desc:'Official UPSI hoodie, worn twice.'},
+  {id:6,title:'Mini fridge 50L',price:160,cat:'Hostel',emoji:'🧊',bg:'#e5f6f6',seller:'Amir',faculty:'FPE',cond:'Good',graduation:true,desc:'Works well, ideal for hostel room. Pick up at Kolej Tun Fatimah.'}
+];
+const AUCTIONS = [
+  {id:'a1',title:'iPad 9th gen 64GB + case',emoji:'📱',bg:'#e8f2ff',price:520,step:20,seller:'Nadia',cond:'Good',mins:42,desc:'Charging cable and protective case included. Screen has no cracks.'},
+  {id:'a2',title:'Canon EOS 200D II + lens',emoji:'📷',bg:'#fff0e5',price:980,step:50,seller:'Arif',cond:'Like new',mins:155,desc:'Low shutter count, original strap and bag included.'},
+  {id:'a3',title:'Sony WH-1000XM4 headphones',emoji:'🎧',bg:'#f0e9ff',price:430,step:25,seller:'Mei',cond:'Like new',mins:18,desc:'Genuine pair, earpads clean, original case included.'},
+  {id:'a4',title:'Limited-edition campus hoodie',emoji:'👟',bg:'#e6f6ee',price:180,step:10,seller:'Rizal',cond:'Good',mins:320,desc:'Rare faculty edition, worn twice, size M.'}
+];
+const SWAP_ITEMS=[
+  {id:'s1',title:'Calculus textbook',emoji:'📗',bg:'#e7efff',owner:'Wei',want:'Engineering Mathematics book',cash:0},
+  {id:'s2',title:'Bluetooth speaker',emoji:'🔊',bg:'#f0e9ff',owner:'Nina',want:'Study lamp',cash:20},
+  {id:'s3',title:'Tennis racket',emoji:'🎾',bg:'#e6f6ee',owner:'Arif',want:'Badminton racket',cash:0}
+];
+const RENTALS=[
+  {id:'r1',title:'Canon EOS 200D II + lens',emoji:'📷',bg:'#fff0e5',day:25,week:140,deposit:200,owner:'FPE Media Club',dates:'Mon–Fri'},
+  {id:'r2',title:'Scientific calculator fx-570',emoji:'🧮',bg:'#e6f6ee',day:5,week:25,deposit:30,owner:'Hafiz',dates:'Daily'},
+  {id:'r3',title:'Camping tent (2 person)',emoji:'⛺',bg:'#e8f2ff',day:18,week:90,deposit:150,owner:'Outdoor Club',dates:'Weekends'},
+  {id:'r4',title:'Engineering drawing set',emoji:'📐',bg:'#f0e9ff',day:8,week:40,deposit:50,owner:'Aina',dates:'Daily'}
+];
+const FREE_ITEMS=[
+  {id:'f1',title:'Plant pots (3 pcs)',emoji:'🪴',bg:'#e6f6ee',owner:'Mei',note:'Leaving hostel — please collect at FPE lobby.'},
+  {id:'f2',title:'Year 1 notes bundle',emoji:'📚',bg:'#e7efff',owner:'Rizal',note:'Printed notes + PDF copy, free to any student.'},
+  {id:'f3',title:'Desk lamp',emoji:'💡',bg:'#fff0e5',owner:'Nina',note:'Still working, just moving out.'}
+];
+const WANTED=[
+  {id:'w1',title:'Second-hand calculator fx-570',budget:40,owner:'Feng',date:'Today'},
+  {id:'w2',title:'Hostel mini fridge',budget:120,owner:'Jun',date:'Yesterday'},
+  {id:'w3',title:'Calculus textbook, any edition',budget:30,owner:'Mei',date:'2 days ago'}
+];
+let state = JSON.parse(localStorage.getItem('cc_state')||'null') || {authed:false,verified:false,demo:false,user:'',email:'',orders:[],posts:[],bids:[],auctionState:{},reports:{},step:1,payOrderIndex:null};
+state.posts=state.posts||[]; state.orders=state.orders||[]; state.bids=state.bids||[]; state.auctionState=state.auctionState||{}; state.reports=state.reports||{}; state.demo=!!state.demo;
+['swapItems','freeItems','wanted','swapRequests','rentalRequests','claims','pointLog','favs','threads'].forEach(k=>state[k]=state[k]||[]);
+state.reviews=state.reviews||{}; if(typeof state.payOrderIndex!=='number') state.payOrderIndex=null;
+state.sort=state.sort||'default';
+state.orders.forEach(o=>{if(o.status==='Ready for handover')o.status='Paid · held';o.reviews=o.reviews||{}});
+AUCTIONS.forEach(a=>{ if(!state.auctionState[a.id]) state.auctionState[a.id]={price:a.price,endsAt:Date.now()+a.mins*60000,inspected:a.id==='a1',bids:[{who:'b***',amt:a.price,time:'opening bid'}]}; });
+let pendingImg=null;
+const save=()=>localStorage.setItem('cc_state',JSON.stringify(state));
+const route=()=>location.hash.replace('#','')||'home';
+const go=(r)=>{location.hash=r;window.scrollTo(0,0)};
+const toast=(m)=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
+const money=(n)=>'RM '+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const pct1=(n)=>Math.round(Number(n)*0.01*100)/100;
+
+/* ---------- 0. Shared lookups + inspection reports ---------- */
+function allItems(){
+  const auc=AUCTIONS.map(a=>Object.assign({},a,{inspected:!!(state.auctionState[a.id]||{}).inspected}));
+  return [...LISTINGS,...state.posts,...auc];
+}
+function findItem(id){return allItems().find(i=>String(i.id)===String(id))||LISTINGS[0]}
+function makeReport(x){
+  const g=x.cond==='Like new'?'A':x.cond==='Good'?'B':'C';
+  const rows={
+    A:[['Authenticity','Genuine — confirmed'],['Screen / exterior','No visible scratches'],['Battery / power','Healthy, no issue'],['Function test','All functions passed']],
+    B:[['Authenticity','Genuine — confirmed'],['Screen / exterior','Light wear, no cracks'],['Battery / power','Good condition'],['Function test','All functions passed']],
+    C:[['Authenticity','Genuine — confirmed'],['Screen / exterior','Visible wear / scratches'],['Battery / power','Reduced capacity'],['Function test','Working, minor notes']]
+  }[g];
+  const seq=String(Object.keys(state.reports).length+1).padStart(4,'0');
+  return {code:'CC-INS-'+seq,grade:g,rows:rows,inspector:'Campus Connect Inspection Desk',date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),fee:pct1(x.price),price:x.price};
+}
+function reportFor(x){
+  if(!x||!x.inspected) return null;
+  if(!state.reports[x.id]){state.reports[x.id]=makeReport(x);save()}
+  return state.reports[x.id];
+}
+function auctionReport(id){
+  const a=AUCTIONS.find(x=>x.id===id);
+  return a?reportFor(Object.assign({},a,{inspected:true})):null;
+}
+function requestInspection(id){
+  if(!state.auctionState[id]) return;
+  state.auctionState[id].inspected=true;
+  auctionReport(id); save(); render();
+  toast('Inspection requested — report is ready to view');
+}
+function copyReport(code){
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code)}catch(e){}
+  toast('Report code: '+code);
+}
+const greenPoints=()=>state.pointLog.reduce((a,b)=>a+b.pts,0);
+function awardPoints(key,pts,label){
+  if(state.pointLog.some(x=>x.key===key)) {toast('Green Points already awarded for this activity');return false}
+  state.pointLog.push({key,pts,label,date:new Date().toLocaleDateString('en-GB')});
+  save(); toast('+'+pts+' Green Points · '+label); return true;
+}
+const FEE={sale:0.03,swapCash:0.03,rental:0.05,featured:2,premium:5,inspect:0.01};
+const calcFee=(n,r)=>Math.round(Number(n)*r*100)/100;
+
+/* ---------- Favourites, sort, messages ---------- */
+function isFav(id){return state.favs.some(f=>String(f)===String(id))}
+function toggleFav(id){
+  const i=state.favs.findIndex(f=>String(f)===String(id));
+  if(i>=0){state.favs.splice(i,1);toast('Removed from saved items')}
+  else{state.favs.push(String(id));toast('Saved to your list')}
+  save();render();
+}
+function sortItems(arr){
+  const s=state.sort;
+  if(s==='low') return arr.slice().sort((a,b)=>a.price-b.price);
+  if(s==='high') return arr.slice().sort((a,b)=>b.price-a.price);
+  if(s==='new') return arr.slice().sort((a,b)=>b.id-a.id);
+  return arr;
+}
+const pubTime=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+function threadFor(itemId,seller){
+  let t=state.threads.find(x=>String(x.itemId)===String(itemId));
+  if(!t){t={id:'t'+Date.now(),itemId:String(itemId),seller:seller||'Seller',msgs:[]};state.threads.unshift(t);save()}
+  return t;
+}
+function openChat(itemId,seller){
+  const t=threadFor(itemId,seller); save(); go('chat-'+t.id);
+}
+const REPLIES=[
+  'Hi! Yes, it is still available.',
+  'Sure, I can meet at the library after class.',
+  'I can do that price. When are you free on campus?',
+  'Thanks for asking! I will bring it to the safe point.',
+  'Yes, the item is in good condition. See you soon!'
+];
+function sendMsg(tid){
+  const el=document.getElementById('msgInput'); const text=(el?.value||'').trim();
+  if(!text){toast('Type a message first');return}
+  const t=state.threads.find(x=>x.id===tid); if(!t)return;
+  t.msgs.push({from:'me',text,time:pubTime()});
+  el.value=''; save(); render();
+  const reply=REPLIES[t.msgs.filter(m=>m.from==='me').length % REPLIES.length];
+  setTimeout(()=>{
+    const cur=state.threads.find(x=>x.id===tid); if(!cur)return;
+    cur.msgs.push({from:'them',text:reply,time:pubTime()});
+    save(); if(route()==='chat-'+tid) render();
+  },600);
+}
+
+function timer(id){
+  const s=state.auctionState[id];
+  const left=Math.max(0,s.endsAt-Date.now());
+  if(left===0) return 'Ended';
+  const m=Math.floor(left/60000), sec=Math.floor((left%60000)/1000);
+  return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+setInterval(()=>{document.querySelectorAll('[data-timer]').forEach(el=>{el.textContent=timer(el.dataset.timer)})},1000);
+
+function readImage(file,cb){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      let w=img.width,h=img.height; const max=640;
+      if(w>max){h=Math.round(h*max/w);w=max}
+      if(h>max){w=Math.round(w*max/h);h=max}
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      cb(c.toDataURL('image/jpeg',0.72));
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function thumb(x){
+  return x.img?`<div class="thumb"><img src="${x.img}" alt="${x.title}"></div>`:`<div class="thumb" style="background:${x.bg}">${x.emoji}</div>`;
+}
+function bigArt(x){
+  return x.img?`<div class="big-art" style="background:#eef1ef"><img src="${x.img}" alt="${x.title}"></div>`:`<div class="big-art" style="background:${x.bg}">${x.emoji}</div>`;
+}
+
+function nav(r){
+  const items=[['home','🏠','Explore'],['auction','🔨','Auctions'],['more','🧩','Services'],['post','➕','Sell'],['trades','📋','Trades'],['messages','💬','Inbox'],['profile','👤','Profile']];
+  const show=['home','auction','more','swap','rental','free','wanted','post','trades','profile','verify','messages','saved','chat'].includes(r)||r.startsWith('listing')||r.startsWith('checkout')||r.startsWith('auction-')||r.startsWith('report-')||r.startsWith('chat-');
+  document.getElementById('nav').innerHTML = show ? items.map(([k,i,l])=>{
+    const on = r===k || (k==='home'&&r.startsWith('listing')) || (k==='auction'&&r.startsWith('auction-')) || (k==='messages'&&r.startsWith('chat'));
+    return `<button class="${on?'on':''}" onclick="go('${k}')"><span class="ic">${i}</span>${l}</button>`;
+  }).join('') : '';
+}
+function head(search){
+  return `<div class="top"><div class="brand"><div class="mark">C</div><div>Campus Connect<small>UPSI · STUDENTS ONLY</small></div></div>
+  <div class="verified-strip">${state.demo?'▶ Demo mode · ID check skipped for presentation':state.verified?'✓ Student-ID verified · Meet on campus, pay safely':'⏳ Finish student verification to unlock trading'}</div>
+  ${search?`<input class="search" id="q" placeholder="Search books, laptops, hostel kit…" oninput="render()">`:''}</div>`;
+}
+
+/* ---------- 1. Auth gate ---------- */
+function auth(){
+  const up=state.authTab==='up';
+  return `<div class="auth">
+    <div class="auth-logo">C</div>
+    <h1>Campus Connect</h1>
+    <p>UPSI student-only marketplace · verified by student ID</p>
+    <div class="tabs">
+      <button class="${up?'':'on'}" onclick="authTab('in')">Sign in</button>
+      <button class="${up?'on':''}" onclick="authTab('up')">Register</button>
+    </div>
+    <div style="text-align:left">
+    ${up?`
+      <label>Full name</label><input id="r-name" placeholder="e.g. Feng Youjie" value="${state.draftName||''}">
+      <label>Email address</label><input id="r-email" placeholder="you@example.com" value="${state.draftEmail||''}">
+      <label>Password</label><input id="r-pass" type="password" placeholder="at least 6 characters" value="demo1234">
+      <button class="btn" onclick="register()">Create account</button>
+      <button class="btn ghost" onclick="authTab('in')">I already have an account</button>
+    `:`
+      <label>Email address</label><input id="a-email" placeholder="you@example.com" value="${state.email||''}">
+      <label>Password</label><input id="a-pass" type="password" value="demo1234">
+      <button class="btn" onclick="signin()">Sign in</button>
+      <button class="btn ghost" onclick="authTab('up')">New here? Register</button>
+    `}
+    </div>
+    <button class="btn demo" onclick="demoEnter()">▶ Continue as demo student</button>
+    <p class="note">For presentation only — skips registration and ID check. Any email address works; student status is checked from the ID photo you upload, not from your email domain.</p>
+  </div>`;
+}
+function authTab(t){state.authTab=t;render()}
+function demoEnter(){
+  state.authed=true; state.verified=true; state.demo=true;
+  state.user=state.user||'Demo Student'; state.email=state.email||'demo@campusconnect.my';
+  save(); go('home'); toast('Demo mode — all features unlocked');
+}
+function signin(){
+  const e=(document.getElementById('a-email').value||'').trim();
+  if(!e||!e.includes('@')){toast('Enter a valid email address');return}
+  state.email=e; state.user=state.user||e.split('@')[0]; state.authed=true; save();
+  if(state.verified){go('home');toast('Welcome back, '+state.user)}
+  else{go('verify-id');toast('Please verify your student identity')}
+}
+function register(){
+  const n=(document.getElementById('r-name').value||'').trim();
+  const e=(document.getElementById('r-email').value||'').trim();
+  if(!n){toast('Enter your full name');return}
+  if(!e||!e.includes('@')){toast('Enter a valid email address');return}
+  state.user=n; state.email=e; state.authed=true; state.verified=false; state.idDoc=null; save();
+  go('verify-id');
+}
+
+/* ---------- 2. Student ID verification ---------- */
+function verifyId(){
+  return head(false)+`<div class="content">
+    <div class="step"><i class="done"></i><i class="done"></i><i></i></div>
+    <div class="box">
+      <h3>Confirm you are a UPSI student</h3>
+      <p class="note">Upload a photo of your student card, matric card, or a screenshot from the UPSI student portal. It is used only to confirm enrolment and is never shown to other students.</p>
+      <label>Student identity photo</label>
+      <label class="upload ${state.idDoc?'filled':''}" id="idUpload" for="idfile">
+        ${state.idDoc?`<img src="${state.idDoc}" alt="Student ID preview">`:`<span class="up-ic">🎓</span><b>Tap to upload your student ID</b><small>Student card / matric card / portal screenshot · JPG or PNG</small>`}
+      </label>
+      <input type="file" id="idfile" accept="image/*" style="display:none" onchange="uploadId(this)">
+      <p class="note" id="idstatus">${state.idDoc?'Photo attached — ready to submit.':'No photo attached yet.'}</p>
+      <button class="btn" id="idSubmit" ${state.idDoc?'':'disabled'} onclick="submitId()">Submit for verification</button>
+    </div>
+    <div class="box"><h3>What happens next</h3>
+      <div class="row"><span>1 · Upload</span><b>Student card / enrolment proof</b></div>
+      <div class="row"><span>2 · Review</span><b>Checked by UPSI ICT Centre</b></div>
+      <div class="row"><span>3 · Access</span><b>Marketplace + auctions unlocked</b></div>
+    </div>
+  </div>`;
+}
+function uploadId(input){
+  const f=input.files&&input.files[0]; if(!f)return;
+  readImage(f,url=>{
+    state.idDoc=url; save();
+    const lab=document.getElementById('idUpload');
+    if(lab){lab.innerHTML='<img src="'+url+'" alt="Student ID preview">';lab.classList.add('filled')}
+    const st=document.getElementById('idstatus'); if(st)st.textContent='Photo attached — ready to submit.';
+    const b=document.getElementById('idSubmit'); if(b)b.disabled=false;
+    toast('Photo attached');
+  });
+}
+function submitId(){
+  state.verified=true; state.idDoc=null; save(); go('home');
+  toast('Identity verified — welcome to Campus Connect');
+}
+
+/* ---------- 3. Marketplace ---------- */
+function home(){
+  const q=(document.getElementById('q')?.value||'').toLowerCase();
+  const filtered=[...LISTINGS,...state.posts].filter(x=>{
+    const hit=!q||x.title.toLowerCase().includes(q)||x.cat.toLowerCase().includes(q);
+    const cat=!state.cat||state.cat==='All'||(state.cat==='Graduation'?!!x.graduation:x.cat===state.cat);
+    return hit&&cat;
+  });
+  const items=sortItems(filtered);
+  const sortbar=`<div class="sortbar"><span>Sort by</span><select id="sortSel" onchange="state.sort=this.value;save();render()">
+    <option value="default" ${state.sort==='default'?'selected':''}>Recommended</option>
+    <option value="low" ${state.sort==='low'?'selected':''}>Price · low to high</option>
+    <option value="high" ${state.sort==='high'?'selected':''}>Price · high to low</option>
+    <option value="new" ${state.sort==='new'?'selected':''}>Newest first</option>
+  </select></div>`;
+  return head(true)+`<div class="chips">${['All','Books','Electronics','Hostel','Fashion','Graduation'].map(c=>`<div class="chip ${state.cat==c||(!state.cat&&c==='All')?'on':''}" onclick="state.cat='${c}';save();render()">${c}</div>`).join('')}</div>
+  ${sortbar}
+  <div class="content">
+    <div class="hero"><h1>Good stuff, second life.</h1><p>Buy and sell with verified UPSI students. Inspect on campus, then pay — no strangers, no delivery fees.</p><div class="stat"><div><b>27,149</b><small>active students</small></div><div><b>0</b><small>delivery fee</small></div><div><b>3%</b><small>platform fee</small></div></div></div>
+    <div class="sec-title">Fresh on campus <span>${items.length} listings${state.favs.length?' · '+state.favs.length+' saved':''}</span></div>
+    ${items.length?items.map(x=>`<div class="card listing" onclick="go('listing-${x.id}')">${thumb(x)}<button class="fav-btn ${isFav(x.id)?'on':''}" title="Save item" onclick="event.stopPropagation();toggleFav('${x.id}')">${isFav(x.id)?'♥':'♡'}</button><div class="l-meta"><div class="l-title">${x.title}</div><div class="l-sub">${x.cond} · ${x.faculty}${x.bundle?'<span class="bundle-tag">Bundle deal</span>':''}${x.graduation?'<span class="bundle-tag">Graduation</span>':''}${x.featured?'<span class="bundle-tag">Featured</span>':''}</div><div class="badge">✓ verified seller · ${x.seller}${x.inspected?' · platform checked':''}</div><div class="l-price">${money(x.price)}</div></div></div>`).join(''):'<div class="box">No items match your search.</div>'}
+  </div>`;
+}
+function listing(id){
+  const x=[...LISTINGS,...state.posts].find(i=>String(i.id)===String(id))||LISTINGS[0];
+  const fee=pct1(x.price);
+  const rp=x.inspected?reportFor(x):null;
+  return head(false)+`<div class="content"><button class="back" onclick="go('home')">← Back to marketplace</button>
+  <div style="position:relative">${bigArt(x)}<button class="fav-btn ${isFav(x.id)?'on':''}" style="top:12px;right:12px;width:38px;height:38px;font-size:21px" onclick="toggleFav('${x.id}')" title="Save item">${isFav(x.id)?'♥':'♡'}</button></div>
+  <div class="price-big">${money(x.price)}</div><div class="l-title" style="font-size:17px;margin-top:5px">${x.title}</div>
+  <div style="margin-top:6px"><span class="pill">✓ ID-verified seller</span><span class="pill">${x.cond}</span><span class="pill">${x.cat}</span>${x.inspected?`<span class="pill amber">✓ Platform inspected · 1% fee</span>`:''}</div>
+  <div class="box" style="margin-top:16px"><h3>Why it's safe</h3><div class="row"><span>Seller identity</span><b>UPSI student ID checked</b></div><div class="row"><span>Payment</span><b>Pay first, released after you inspect</b></div><div class="row"><span>Meetup</span><b>Campus safe point</b></div><div class="row"><span>Platform fee</span><b>3% only on success</b></div>
+  ${x.inspected?`<div class="row"><span>Authenticity & condition check</span><b>1% (${money(fee)}) · seller pays</b></div>`:''}
+  <p class="note">${x.desc}</p></div>
+  ${x.inspected?`<div class="box"><h3>Campus Connect inspection report</h3><p class="note">Checked in person — authenticity, screen / exterior, battery and function test are recorded in a numbered report.</p><button class="btn ghost" onclick="go('report-${x.id}')">View report · Grade ${rp.grade}</button></div>`:''}
+  <div class="box"><h3>Chat with ${x.seller}</h3><p class="note">Ask a question or arrange a campus meetup. Messages stay in your inbox.</p><button class="btn ghost" onclick="openChat(${x.id},'${x.seller}')">💬 Message seller</button></div>
+  <button class="btn" onclick="startCheckout(${x.id})">Buy securely · ${money(x.price)}</button>
+  <button class="btn ghost" onclick="requestBuy(${x.id})">Request to buy · seller confirms first</button></div>`;
+}
+function startCheckout(id){state.step=1;state.payOrderIndex=null;save();go('checkout-'+id)}
+function requestBuy(id){
+  const x=[...LISTINGS,...state.posts].find(i=>String(i.id)===String(id)); if(!x)return;
+  state.orders.unshift({id:Date.now(),itemId:x.id,item:x.title,price:x.price,meet:'',date:new Date().toLocaleDateString('en-GB'),status:'Request sent',seller:x.seller||'Seller',emoji:x.emoji,bg:x.bg,img:x.img||null,reportCode:x.inspected&&state.reports[x.id]?state.reports[x.id].code:null,reportItem:x.inspected?x.id:null,reviews:{}});
+  save();go('trades');toast('Purchase request sent to '+(x.seller||'the seller'));
+}
+function respondOrder(i,accept){
+  const o=state.orders[i]; if(!o||o.status!=='Request sent')return;
+  o.status=accept?'Accepted · pay now':'Rejected';
+  save();render();toast(accept?'Seller accepted — please continue to payment':'Seller rejected the request');
+}
+function payOrder(i){
+  const o=state.orders[i]; if(!o)return;
+  state.payOrderIndex=i; state.step=1; save(); go('checkout-'+o.itemId);
+}
+function checkout(id){
+  const x=[...LISTINGS,...state.posts].find(i=>String(i.id)===String(id))||LISTINGS[0];
+  const step=state.step||1;
+  if(x.inspected) reportFor(x);
+  let inner='';
+  if(step===1) inner=`<div class="box"><h3>1 · Choose a campus meetup point</h3>
+    ${['Perpustakaan Tun Seri Lanang','Kolej Tun Dr Ismail guardhouse','FPE lobby, Block 10'].map((p,i)=>`<label class="row" style="cursor:pointer"><span><input type="radio" name="meet" value="${p}" style="width:auto;margin-right:8px" ${i===0?'checked':''}>${p}</span><b>Free</b></label>`).join('')}</div>
+    <div class="box"><h3>Order summary</h3><div class="row"><span>Item</span><b>${money(x.price)}</b></div><div class="row"><span>Delivery</span><b>${money(0)}</b></div><div class="row"><span>Buyer fee</span><b>${money(0)}</b></div>
+    ${x.inspected?`<div class="row"><span>Inspection check (1%)</span><b>Paid by seller</b></div>`:''}
+    ${x.inspected&&state.reports[x.id]?`<div class="row"><span>Inspection report</span><b><span style="color:var(--green);cursor:pointer" onclick="go('report-${x.id}')">Grade ${state.reports[x.id].grade} · view</span></b></div>`:''}
+    <div class="row"><span>Total you pay</span><b>${money(x.price)}</b></div></div>
+    <button class="btn" onclick="state.step=2;save();render()">Continue to payment</button>`;
+  if(step===2) inner=`<div class="box"><h3>2 · Pay with FPX / DuitNow</h3>
+    <div class="row"><span>Bank</span><b>Maybank / CIMB / BSN</b></div><div class="row"><span>Amount</span><b>${money(x.price)}</b></div><div class="row"><span>Payment protection</span><b>Pay after inspection</b></div>
+    <label>Reference</label><input value="CC-${Date.now().toString().slice(-6)}" readonly></div>
+    <button class="btn" onclick="pay(${x.id})">Confirm payment (demo)</button><button class="btn ghost" onclick="state.step=1;save();render()">Back</button>`;
+  if(step===3) inner=`<div class="success"><div class="tick">✓</div><h2>Payment held safely</h2><p>Show this code at your campus meetup. The seller is paid only after you inspect the item and confirm the handover.</p><div class="code">CC-${String(x.id).padStart(3,'0')}-${String(state.orders.length).padStart(2,'0')}</div><p>Meet at <b>${state.lastMeet||'campus safe point'}</b>. Both sides are ID-verified.</p><button class="btn" onclick="state.step=1;save();go('trades')">View my trades</button></div>`;
+  return head(false)+`<div class="content"><button class="back" onclick="go('listing-${x.id}')">← Back to item</button><div class="step"><i class="${step>=1?'done':''}"></i><i class="${step>=2?'done':''}"></i><i class="${step>=3?'done':''}"></i></div>${inner}</div>`;
+}
+function pay(id){
+  const el=document.querySelector('input[name="meet"]:checked'); state.lastMeet=el?el.value:'Perpustakaan Tun Seri Lanang';
+  const x=[...LISTINGS,...state.posts].find(i=>String(i.id)===String(id)); if(!x)return;
+  const idx=(typeof state.payOrderIndex==='number')?state.payOrderIndex:null;
+  if(idx!==null&&state.orders[idx]){
+    const o=state.orders[idx];
+    o.meet=state.lastMeet; o.status='Paid · held'; o.seller=x.seller||o.seller;
+    state.payOrderIndex=null;
+  }else{
+    state.orders.unshift({itemId:x.id,item:x.title,price:x.price,meet:state.lastMeet,date:new Date().toLocaleDateString('en-GB'),status:'Paid · held',seller:x.seller||'Seller',emoji:x.emoji,bg:x.bg,img:x.img||null,reportCode:x.inspected&&state.reports[x.id]?state.reports[x.id].code:null,reportItem:x.inspected?x.id:null,reviews:{}});
+  }
+  state.step=3;save();render();toast('Payment recorded (demo) — funds held until handover');
+}
+
+/* ---------- 4. Auctions ---------- */
+function auctionList(){
+  return head(false)+`<div class="content">
+    <div class="hero"><h1>Bid, don't overpay.</h1><p>Time-limited bids on real student items. Highest bid wins — meet on campus and inspect before paying.</p><div class="stat"><div><b>${AUCTIONS.length}</b><small>live auctions</small></div><div><b>1%</b><small>optional check</small></div><div><b>0</b><small>delivery fee</small></div></div></div>
+    <div class="sec-title">Live auctions <span>${AUCTIONS.length} running</span></div>
+    ${AUCTIONS.map(a=>{const s=state.auctionState[a.id];return `<div class="card listing" onclick="go('auction-${a.id}')">
+      <div class="thumb" style="background:${a.bg}">${a.emoji}</div>
+      <div class="l-meta"><div class="l-title">${a.title}</div><div class="l-sub">${a.cond} · ${s.bids.length} bids · ${a.seller}${s.inspected?' · ✓ checked':''}</div>
+      <div class="l-price">${money(s.price)} <small style="font-size:10px;color:var(--muted);font-weight:500">current bid</small></div>
+      <div class="badge amber">⏱ ends in <span data-timer="${a.id}">${timer(a.id)}</span></div></div></div>`}).join('')}
+    <div class="box"><h3>How bidding works</h3><div class="row"><span>1 · Bid</span><b>Higher than current price</b></div><div class="row"><span>2 · Win</span><b>Highest bid when timer ends</b></div><div class="row"><span>3 · Pay</span><b>After campus inspection</b></div></div>
+  </div>`;
+}
+function auctionDetail(id){
+  const a=AUCTIONS.find(x=>x.id===id)||AUCTIONS[0];
+  const s=state.auctionState[id];
+  const ended=Date.now()>s.endsAt;
+  const leading=s.bids.length&&s.bids[0].who===state.user;
+  const rp=s.inspected?auctionReport(id):null;
+  return head(false)+`<div class="content"><button class="back" onclick="go('auction')">← Back to auctions</button>
+    <div class="big-art" style="background:${a.bg}">${a.emoji}</div>
+    <div class="l-title" style="font-size:17px">${a.title}</div>
+    <div style="margin-top:6px"><span class="pill">✓ ID-verified seller · ${a.seller}</span><span class="pill">${a.cond}</span>${rp?'<span class="pill amber">✓ Platform inspected</span>':''}${leading?'<span class="pill amber">You are leading</span>':''}</div>
+    <div class="box" style="margin-top:16px">
+      <div class="row"><span>Current highest bid</span><b style="font-size:17px">${money(s.price)}</b></div>
+      <div class="row"><span>Time left</span><b style="color:var(--amber-dark)" data-timer="${id}">${timer(id)}</b></div>
+      <div class="row"><span>Total bids</span><b>${s.bids.length}</b></div>
+      <div class="row"><span>Platform inspection</span><b>Optional · 1% fee</b></div>
+    </div>
+    <div class="box"><h3>Place your bid</h3>
+      <p class="note">Minimum next bid ${money(s.price+a.step)}. By bidding you agree to meet on campus and pay after inspecting the item.</p>
+      <label>Your bid (RM)</label><input id="bid" type="number" value="${s.price+a.step}" ${ended?'disabled':''}>
+      <div class="bid-quick">${[a.step,a.step*2,a.step*5].map(v=>`<button class="chip" onclick="quickBid(${s.price+v})">+${v}</button>`).join('')}</div>
+      ${ended?`<button class="btn" disabled>Auction ended</button>`:`<button class="btn" onclick="placeBid('${id}')">Place bid</button>`}
+    </div>
+    <div class="box"><h3>Bid history</h3>${s.bids.map(b=>`<div class="row"><span>${b.who}${b.who===state.user?' (you)':''}</span><b>${money(b.amt)} · ${b.time}</b></div>`).join('')}</div>
+    <div class="box"><h3>${rp?'Inspection report':'Add authenticity & condition check?'}</h3>
+      <p class="note">${rp?'The item is genuine and its wear has been graded. Open the numbered report to see every check and the 1% fee.':'Ask Campus Connect to verify the item is genuine and grade its wear before handover. Adds a 1% inspection fee ('+money(pct1(s.price))+' at the current bid), paid by the seller.'}</p>
+      ${rp?`<button class="btn ghost" onclick="go('report-${id}')">View inspection report · Grade ${rp.grade}</button>`:`<button class="btn ghost" onclick="requestInspection('${id}')">Request inspection (+1%)</button>`}
+    </div>
+  </div>`;
+}
+function quickBid(v){const el=document.getElementById('bid');if(el)el.value=v}
+function placeBid(id){
+  const el=document.getElementById('bid'); const v=parseFloat(el?el.value:0);
+  const s=state.auctionState[id], a=AUCTIONS.find(x=>x.id===id);
+  if(Date.now()>s.endsAt){toast('This auction has ended');return}
+  if(!v||v<=s.price){toast('Bid must be higher than '+money(s.price));return}
+  s.price=v; s.bids.unshift({who:state.user,amt:v,time:'just now'});
+  state.bids.unshift({item:a.title,amt:v,date:new Date().toLocaleDateString('en-GB')});
+  save();render();toast('Bid placed — you are the highest bidder');
+}
+
+/* ---------- 5. Sell with photo + optional inspection ---------- */
+function post(){
+  return head(false)+`<div class="content"><button class="back" onclick="go('home')">← Back to marketplace</button>
+  <div class="box"><h3>Sell an item in 60 seconds</h3><p class="note">Only verified UPSI students can list. Your student ID stays private — buyers only see a verified badge.</p>
+    <label>Item photo</label>
+    <label class="upload ${pendingImg?'filled':''}" id="itemUpload" for="f-image">
+      ${pendingImg?`<img src="${pendingImg}" alt="Item preview">`:`<span class="up-ic">📷</span><b>Tap to take / upload a photo</b><small>Real photos sell faster · JPG or PNG</small>`}
+    </label>
+    <input type="file" id="f-image" accept="image/*" style="display:none" onchange="uploadItem(this)">
+    <label>Item title</label><input id="f-title" placeholder="e.g. Calculus textbook">
+    <label>Price (RM)</label><input id="f-price" type="number" placeholder="45" oninput="updateFee()">
+    <label>Category</label><select id="f-cat"><option>Books</option><option>Electronics</option><option>Hostel</option><option>Fashion</option></select>
+    <label>Condition</label><select id="f-cond"><option>Like new</option><option>Good</option><option>Fair</option></select>
+    <label class="switch-row"><span><b>Platform authenticity & condition check</b><small>We confirm the item is genuine and grade its wear. Adds a 1% fee, charged only on a successful sale.</small></span><input type="checkbox" id="f-inspect" onchange="updateFee()"></label>
+    <label class="switch-row"><span><b>Featured listing · RM2</b><small>Show your item at the top of Explore for 7 days. One-time RM2.</small></span><input type="checkbox" id="f-featured" onchange="updateFee()"></label>
+    <label class="switch-row"><span><b>Premium seller · RM5/month</b><small>Unlimited featured listings and a seller badge. Billed monthly, not per item.</small></span><input type="checkbox" id="f-premium" onchange="updateFee()"></label>
+    <div class="fee-note" id="feeBox"></div>
+    <button class="btn" onclick="publish()">Publish listing</button>
+  </div></div>`;
+}
+function uploadItem(input){
+  const f=input.files&&input.files[0]; if(!f)return;
+  readImage(f,url=>{
+    pendingImg=url;
+    const lab=document.getElementById('itemUpload');
+    if(lab){lab.innerHTML='<img src="'+url+'" alt="Item preview">';lab.classList.add('filled')}
+    toast('Photo added');
+  });
+}
+function updateFee(){
+  const p=parseFloat((document.getElementById('f-price')?.value||0))||0;
+  const ins=!!document.getElementById('f-inspect')?.checked;
+  const feat=!!document.getElementById('f-featured')?.checked;
+  const prem=!!document.getElementById('f-premium')?.checked;
+  const box=document.getElementById('feeBox'); if(!box)return;
+  const comm=calcFee(p,FEE.sale), inspect=ins?calcFee(p,FEE.inspect):0, f=feat?FEE.featured:0;
+  box.innerHTML=`<div class="fee-table">
+    <div class="row"><span>Sale commission (3%)</span><b>${money(comm)}</b></div>
+    <div class="row"><span>Inspection (1%, optional)</span><b>${ins?money(inspect):'Not added'}</b></div>
+    <div class="row"><span>Featured listing (optional)</span><b>${feat?money(f):'Not added'}</b></div>
+    ${prem?`<div class="row"><span>Premium seller</span><b>${money(FEE.premium)}/month</b></div>`:''}
+    <div class="row"><span>You receive on a sale</span><b>${money(p-comm-inspect-f)}</b></div>
+  </div>`;
+}
+function publish(){
+  const t=(document.getElementById('f-title').value||'').trim();
+  const p=parseFloat(document.getElementById('f-price').value);
+  if(!t||!p){toast('Add a title and a price');return}
+  if(!pendingImg){toast('Add a photo of your item');return}
+  const ins=!!document.getElementById('f-inspect').checked;
+  const feat=!!document.getElementById('f-featured').checked;
+  const prem=!!document.getElementById('f-premium').checked;
+  const cat=document.getElementById('f-cat').value;
+  const emoji={'Books':'📗','Electronics':'🎧','Hostel':'🛋️','Fashion':'🧢'}[cat];
+  const newItem={id:Date.now(),title:t,price:p,cat,cond:document.getElementById('f-cond').value,emoji,bg:'#e8f6ee',img:pendingImg,inspected:ins,featured:feat,premium:prem,fee:pct1(p),commission:calcFee(p,FEE.sale),seller:state.user,faculty:'FPE',desc:'Listed with a real photo by a verified UPSI student.'};
+  state.posts.unshift(newItem);
+  if(ins) reportFor(newItem);
+  pendingImg=null; save(); go('home');
+  toast(ins?'Published with inspection · 1% fee applies':'Listing published — verified badge added');
+}
+
+/* ---------- 6. Trades, profile, verification info ---------- */
+function trades(){
+  return head(false)+`<div class="content"><div class="sec-title">My trades <span>${state.orders.length} order(s)</span></div>
+  ${state.orders.length?state.orders.map((o,oi)=>`<div class="card trade"><div style="display:flex;gap:12px">${o.img?`<div class="thumb"><img src="${o.img}" alt="${o.item}"></div>`:`<div class="thumb" style="background:${o.bg}">${o.emoji}</div>`}<div><div class="l-title">${o.item}</div><div class="l-price">${money(o.price)}</div><div class="st">● ${o.status}</div><div class="l-sub">${o.date}${o.meet?' · '+o.meet:''}${o.seller?' · seller '+o.seller:''}</div>${o.reportCode?`<div class="l-sub"><span style="color:var(--green);cursor:pointer" onclick="go('report-${o.reportItem}')">${o.reportCode} · view report</span></div>`:''}${o.status==='Request sent'?`<div class="mini" style="margin-top:8px"><h4>Seller response (demo)</h4><div style="display:flex;gap:7px"><button class="btn ghost" style="padding:8px;font-size:11px;margin-top:0" onclick="respondOrder(${oi},false)">Reject</button><button class="btn" style="padding:8px;font-size:11px;margin-top:0" onclick="respondOrder(${oi},true)">Accept request</button></div></div>`:''}${o.status==='Accepted · pay now'?`<button class="btn" style="margin-top:8px;padding:8px;font-size:11px" onclick="payOrder(${oi})">Continue to payment</button>`:''}${o.status==='Paid · held'?`<button class="btn ghost" style="margin-top:8px;padding:8px;font-size:11px" onclick="completeOrder(${oi})">Confirm handover · release payment · +10 pts</button>`:''}${['Released · awaiting reviews','Completed'].includes(o.status)?`<div class="mini" style="margin-top:8px"><h4>Mutual reviews</h4><div class="l-sub">${o.rateYou?'You rated seller '+o.rateYou+'/5':'Rate the seller'}</div><div class="stars">${[1,2,3,4,5].map(n=>`<button onclick="rateTrade(${oi},'seller',${n})" title="Rate seller ${n} stars">${(o.rateYou||0)>=n?'★':'☆'}</button>`).join('')}</div><div class="l-sub" style="margin-top:6px">${o.rateMe?'Seller rated you '+o.rateMe+'/5':'Seller rates you (demo)'}</div><div class="stars">${[1,2,3,4,5].map(n=>`<button onclick="rateTrade(${oi},'buyer',${n})" title="Rate buyer ${n} stars">${(o.rateMe||0)>=n?'★':'☆'}</button>`).join('')}</div>${o.status==='Completed'?'<div class="l-sub" style="margin-top:6px">✓ Reviews complete · deal closed</div>':''}</div>`:''}</div></div></div>`).join(''):`<div class="box" style="text-align:center;padding:35px 20px"><div style="font-size:42px">📭</div><h3 style="margin-top:10px">No trades yet</h3><p class="note">Find something on Explore, bid in an auction, then pay safely after you inspect it on campus.</p><button class="btn" onclick="go('home')">Explore listings</button></div>`}
+  <div class="box"><h3>My bids <span style="font-size:11px;color:var(--muted);font-weight:500">${state.bids.length}</span></h3>
+    ${state.bids.length?state.bids.map(b=>`<div class="row"><span>${b.item} · ${b.date}</span><b>${money(b.amt)}</b></div>`).join(''):'<p class="note">No bids placed yet. Try the Auctions tab.</p>'}
+  </div>
+  ${state.swapRequests.length?`<div class="box"><h3>Swap requests</h3>${state.swapRequests.map((s,i)=>`<div class="row"><span>${s.item} ↔ ${s.offer}</span><b>${s.status}</b></div><div class="l-sub">${s.cash?`Cash ${money(s.cash)} · 3% fee ${money(s.fee)}`:'Direct swap · free'} · ${s.date}</div>${s.status!=='Completed'?`<button class="btn ghost" style="margin-top:8px;padding:8px;font-size:11px" onclick="completeSwap(${i})">Mark completed · +15 pts</button>`:''}`).join('')}</div>`:''}
+  ${state.rentalRequests.length?`<div class="box"><h3>Rental requests</h3>${state.rentalRequests.map((s,i)=>`<div class="row"><span>${s.item} · ${s.qty} ${s.periodLabel||'day(s)'}</span><b>${s.status}</b></div><div class="l-sub">${money(s.total)} incl. 5% fee ${money(s.fee)} · deposit ${money(s.deposit)} refundable</div>${!s.status.startsWith('Returned')?`<button class="btn ghost" style="margin-top:8px;padding:8px;font-size:11px" onclick="completeRental(${i})">Confirm return · +10 pts</button>`:''}`).join('')}</div>`:''}
+  ${state.claims.length?`<div class="box"><h3>Free Corner claims</h3>${state.claims.map((s,i)=>`<div class="row"><span>${s.item}</span><b>${s.status}</b></div><div class="l-sub">From ${s.owner} · no fee · ${s.date}</div>${s.status!=='Completed'?`<button class="btn ghost" style="margin-top:8px;padding:8px;font-size:11px" onclick="completeClaim(${i})">Confirm handover · +20 pts</button>`:''}`).join('')}</div>`:''}
+  <div class="box"><h3>Transaction status</h3><div class="row"><span>1 · Request</span><b>Buyer sends a purchase request</b></div><div class="row"><span>2 · Accept / reject</span><b>Seller decides (demo button)</b></div><div class="row"><span>3 · Pay</span><b>Money held, not yet released</b></div><div class="row"><span>4 · Meet & inspect</span><b>Safe campus point</b></div><div class="row"><span>5 · Release</span><b>Seller paid after handover</b></div><div class="row"><span>6 · Review</span><b>Both sides rate each other</b></div></div></div>`;
+}
+function profile(){
+  return head(false)+`<div class="content"><div class="profile-head"><div class="avatar">${(state.user||'U')[0].toUpperCase()}</div><div style="font-size:18px;font-weight:800">${state.user}</div><div class="badge">✓ UPSI student verified</div></div>
+  ${state.demo?`<div class="box"><h3>Demo access</h3><p class="note">You entered with the presentation shortcut. Registration and student-ID upload were skipped; all trading features are unlocked.</p></div>`:''}
+  <div class="box"><div class="row" style="cursor:pointer" onclick="go('saved')"><span>♥ Saved items</span><b>${state.favs.length} · view →</b></div><div class="row" style="cursor:pointer" onclick="go('messages')"><span>💬 Messages</span><b>${state.threads.length} chats · view →</b></div><div class="row"><span>Listings posted</span><b>${state.posts.length}</b></div><div class="row"><span>Completed trades</span><b>${state.orders.length}</b></div><div class="row"><span>Bids placed</span><b>${state.bids.length}</b></div><div class="row"><span>Community</span><b>UPSI · Faculty of Management & Economics</b></div></div>
+  <div class="box"><h3>🌱 Green Points · ${greenPoints()}</h3>
+    <p class="note">Awarded once per valid completed activity. They are a reward, not cash, and cannot be withdrawn.</p>
+    ${state.pointLog.length?state.pointLog.slice().reverse().map(p=>`<div class="row"><span>${p.label} · ${p.date}</span><b>+${p.pts}</b></div>`).join(''):'<p class="note" style="text-align:center">No points yet. Complete a trade, swap, giveaway or rental return.</p>'}
+  </div>
+  <div class="box"><h3>Verification status</h3><p class="note">Your student card was reviewed and only a “verified” flag is stored on this device. Your ID photo is not kept after approval.</p><button class="btn ghost" onclick="go('verify')">View verification details</button></div>
+  <div class="box"><h3>About Campus Connect</h3><p class="note">A student-only marketplace by Group 1, FPE UPSI. SDG 8 · Decent Work and Economic Growth. SDG 12 · Responsible Consumption and Production.</p></div>
+  <button class="btn ghost" onclick="logout()">Log out / switch account</button></div>`;
+}
+function logout(){
+  state.authed=false; state.verified=false; state.demo=false; state.user=''; state.email=''; state.idDoc=null; state.authTab='in';
+  save(); go('auth'); toast('Signed out');
+}
+function verify(){
+  return head(false)+`<div class="content"><button class="back" onclick="go('profile')">← Back to profile</button>
+  <div class="box"><h3>Student verification — approved</h3>
+    <div class="row"><span>Status</span><b>✓ Verified UPSI student</b></div>
+    <div class="row"><span>Method</span><b>Student card / enrolment photo</b></div>
+    <div class="row"><span>Reviewer</span><b>UPSI ICT Centre (demo)</b></div>
+    <div class="row"><span>Stored on device</span><b>Verified flag only</b></div>
+    <p class="note">Your ID photo is used only for enrolment checks and is discarded after approval. It is never shown to other students.</p>
+  </div></div>`;
+}
+/* ---------- 7. Services: swap / rental / free / wanted / fees ---------- */
+function more(){
+  const cards=[
+    ['swap','🔄','Swap','Direct swap free · Swap + Cash 3% on cash only'],
+    ['rental','📦','Rental Hub','Rent by day or week · 5% commission'],
+    ['free','🎁','Free Corner','Give away or claim · no fee'],
+    ['wanted','📌','Wanted Board','Post what you need and get replies'],
+    ['graduation','🎓','Graduation Clearance','Bundle deals from final-year students'],
+    ['fees','💳','Fee Rules','All confirmed platform charges in one place']
+  ];
+  return head(false)+`<div class="content">
+    <div class="hero"><h1>More ways to loop.</h1><p>Swap, rent, give away or find exactly what you need — all within the UPSI community.</p></div>
+    <div class="hub-grid">${cards.map(([r,i,t,d])=>`<div class="hub-card" onclick="go('${r}')"><span class="hi">${i}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
+    <div class="box" style="margin-top:12px"><div class="row"><span>🌱 Green Points</span><b>${greenPoints()} pts</b></div><div class="row"><span>Trade, swap, give, return</span><b>Awarded once per completed action</b></div></div>
+  </div>`;
+}
+function feeRules(){
+  return head(false)+`<div class="content"><button class="back" onclick="go('more')">← Back to services</button>
+    <div class="box"><h3>Confirmed platform fees</h3>
+      <div class="row"><span>Buy & Sell commission</span><b>3% on success</b></div>
+      <div class="row"><span>Direct swap</span><b>Free</b></div>
+      <div class="row"><span>Swap + Cash</span><b>3% of cash only</b></div>
+      <div class="row"><span>Rental</span><b>5% on success</b></div>
+      <div class="row"><span>Free Corner</span><b>Free</b></div>
+      <div class="row"><span>Authenticity check</span><b>1% optional, seller pays</b></div>
+      <div class="row"><span>Featured listing</span><b>RM2 one-time</b></div>
+      <div class="row"><span>Premium seller</span><b>RM5/month</b></div>
+      <div class="row"><span>Campus advertising</span><b>Custom pricing</b></div>
+    </div>
+    <div class="box"><h3>Example</h3><p class="note">Item RM100 → platform commission RM3 → seller receives RM97. If inspection is added, the seller also pays RM1.</p></div>
+  </div>`;
+}
+function graduation(){state.cat='Graduation';save();return home()}
+function allSwapItems(){return [...SWAP_ITEMS,...state.swapItems]}
+function swap(){
+  const mode=state.swapMode||'direct';
+  const items=allSwapItems().filter(x=>mode==='cash'?x.cash>0:x.cash===0);
+  const target=state.swapTarget?allSwapItems().find(i=>i.id===state.swapTarget):null;
+  return head(false)+`<div class="content"><button class="back" onclick="go('more')">← Back to services</button>
+    <div class="seg"><button class="${mode==='direct'?'on':''}" onclick="state.swapMode='direct';save();render()">Direct swap · free</button><button class="${mode==='cash'?'on':''}" onclick="state.swapMode='cash';save();render()">Swap + Cash · 3%</button></div>
+    <div class="sec-title">${mode==='cash'?'Swap with a cash top-up':'Swap item for item'} <span>${items.length} items</span></div>
+    ${items.map(x=>`<div class="card"><div class="listing" onclick="swapTarget('${x.id}')"><div class="thumb" style="background:${x.bg}">${x.emoji}</div><div class="l-meta"><div class="l-title">${x.title}</div><div class="l-sub">${x.owner} · wants: ${x.want}</div>${x.cash?`<div class="l-price">+ ${money(x.cash)} <small style="font-size:10px;color:var(--muted);font-weight:500">cash · 3% fee ${money(calcFee(x.cash,FEE.swapCash))}</small></div>`:'<div class="badge">🔄 Direct swap · free</div>'}</div></div></div>`).join('')}
+    ${target?`<div class="mini"><h4>Propose a swap for ${target.title}</h4>
+      <label>What do you offer?</label><input id="p-offer" placeholder="e.g. My calculus textbook">
+      <label>Cash top-up (RM) · 3% on this amount only</label><input id="p-cash" type="number" value="${target.cash}" ${target.cash?'':'disabled'} oninput="swapFee()">
+      <div class="fee-note" id="p-note"></div>
+      <button class="btn" onclick="sendSwap()">Send swap request</button><button class="btn ghost" onclick="state.swapTarget=null;save();render()">Cancel</button></div>`:''}
+    <div class="box" style="margin-top:12px"><h3>List an item to swap</h3>
+      <label>Item name</label><input id="s-title" placeholder="e.g. Study lamp">
+      <label>What do you want?</label><input id="s-want" placeholder="e.g. Bluetooth speaker">
+      <label>Cash top-up (RM) · leave 0 for a direct swap</label><input id="s-cash" type="number" value="0">
+      <button class="btn" onclick="addSwap()">List swap item</button>
+    </div>
+  </div>`;
+}
+function swapTarget(id){state.swapTarget=id;save();render()}
+function swapFee(){
+  const c=parseFloat(document.getElementById('p-cash')?.value)||0;
+  const f=calcFee(c,FEE.swapCash), n=document.getElementById('p-note');
+  if(n)n.innerHTML=`Cash ${money(c)} · 3% commission ${money(f)} · other student gets ${money(c-f)}`;
+}
+function sendSwap(){
+  const offer=(document.getElementById('p-offer')?.value||'').trim();
+  if(!offer){toast('Tell them what you offer');return}
+  const x=allSwapItems().find(i=>i.id===state.swapTarget); if(!x)return;
+  const c=parseFloat(document.getElementById('p-cash')?.value)||0;
+  state.swapRequests.unshift({id:Date.now(),item:x.title,offer:offer,cash:c,fee:calcFee(c,FEE.swapCash),status:'Waiting for reply',date:new Date().toLocaleDateString('en-GB')});
+  state.swapTarget=null;save();go('trades');toast('Swap request sent');
+}
+function addSwap(){
+  const t=(document.getElementById('s-title')?.value||'').trim(), w=(document.getElementById('s-want')?.value||'').trim();
+  if(!t||!w){toast('Add the item and what you want');return}
+  state.swapItems.unshift({id:'u'+Date.now(),title:t,emoji:'🔄',bg:'#e8f6ee',owner:state.user,want:w,cash:parseFloat(document.getElementById('s-cash').value)||0});
+  save();render();toast('Swap item listed');
+}
+function rental(){
+  const target=state.rentTarget?RENTALS.find(r=>r.id===state.rentTarget):null;
+  return head(false)+`<div class="content"><button class="back" onclick="go('more')">← Back to services</button>
+    <div class="hero"><h1>Rent, don't buy.</h1><p>Short-term access from fellow students. 5% commission on success; the deposit is returned after the item is checked back in.</p></div>
+    ${RENTALS.map(r=>`<div class="card"><div class="listing" onclick="rentTarget('${r.id}')"><div class="thumb" style="background:${r.bg}">${r.emoji}</div><div class="l-meta"><div class="l-title">${r.title}</div><div class="l-sub">${r.owner} · ${r.dates} · deposit ${money(r.deposit)}</div><div class="l-price">${money(r.day)}/day <small style="font-size:10px;color:var(--muted);font-weight:500">· ${money(r.week)}/week</small></div></div></div></div>`).join('')}
+    ${target?`<div class="mini"><h4>Rent ${target.title}</h4>
+      <label>Period</label><select id="t-period" onchange="rentFee()"><option value="day">Daily · ${money(target.day)}</option><option value="week">Weekly · ${money(target.week)}</option></select>
+      <label>How many days / weeks?</label><input id="t-qty" type="number" value="1" min="1" oninput="rentFee()">
+      <div class="fee-note" id="t-note"></div>
+      <button class="btn" onclick="sendRental()">Request rental</button><button class="btn ghost" onclick="state.rentTarget=null;save();render()">Cancel</button></div>`:''}
+  </div>`;
+}
+function rentTarget(id){state.rentTarget=id;save();render()}
+function rentFee(){
+  const r=RENTALS.find(x=>x.id===state.rentTarget); if(!r)return;
+  const q=Math.max(1,parseInt(document.getElementById('t-qty')?.value)||1);
+  const per=document.getElementById('t-period')?.value==='week'?r.week:r.day;
+  const sub=per*q, f=calcFee(sub,FEE.rental), n=document.getElementById('t-note');
+  if(n)n.innerHTML=`Subtotal ${money(sub)} · 5% commission ${money(f)} · Total ${money(sub+f)} + refundable deposit ${money(r.deposit)}`;
+}
+function sendRental(){
+  const r=RENTALS.find(x=>x.id===state.rentTarget); if(!r)return;
+  const q=Math.max(1,parseInt(document.getElementById('t-qty')?.value)||1);
+  const per=document.getElementById('t-period').value==='week'?r.week:r.day;
+  const sub=per*q, f=calcFee(sub,FEE.rental);
+  state.rentalRequests.unshift({id:Date.now(),item:r.title,qty:q,period:per,periodLabel:document.getElementById('t-period').value==='week'?'week(s)':'day(s)',sub:sub,fee:f,total:sub+f,deposit:r.deposit,status:'Awaiting collection',date:new Date().toLocaleDateString('en-GB')});
+  state.rentTarget=null;save();go('trades');toast('Rental request sent');
+}
+function free(){
+  const items=[...FREE_ITEMS,...state.freeItems];
+  return head(false)+`<div class="content"><button class="back" onclick="go('more')">← Back to services</button>
+    <div class="hero"><h1>Free Corner.</h1><p>Give away what you no longer need. No commission, no payment — just arrange a campus pickup.</p></div>
+    ${items.map(x=>`<div class="card"><div style="display:flex;gap:12px"><div class="thumb" style="background:${x.bg}">${x.emoji}</div><div class="l-meta"><div class="l-title">${x.title}</div><div class="l-sub">${x.owner} · ${x.note}</div><button class="btn ghost" style="margin-top:8px;padding:8px;font-size:11px" onclick="claimItem('${x.id}')">Request to claim</button></div></div></div>`).join('')}
+    <div class="box"><h3>Give something away</h3><label>Item name</label><input id="g-title" placeholder="e.g. Desk lamp"><label>Note for collector</label><input id="g-note" placeholder="Collection point, condition…"><button class="btn" onclick="addFree()">List for free</button></div>
+  </div>`;
+}
+function claimItem(id){
+  const x=[...FREE_ITEMS,...state.freeItems].find(i=>i.id===id); if(!x)return;
+  if(state.claims.some(c=>c.item===x.title)){toast('You already claimed this item');return}
+  state.claims.unshift({id:Date.now(),item:x.title,owner:x.owner,status:'Awaiting handover',date:new Date().toLocaleDateString('en-GB')});
+  save();go('trades');toast('Claim request sent — no fee');
+}
+function addFree(){
+  const t=(document.getElementById('g-title')?.value||'').trim(); if(!t){toast('Add an item name');return}
+  state.freeItems.unshift({id:'u'+Date.now(),title:t,emoji:'🎁',bg:'#e8f6ee',owner:state.user,note:(document.getElementById('g-note')?.value||'').trim()||'Free to a fellow student.'});
+  save();render();toast('Free item listed');
+}
+function wanted(){
+  const items=[...WANTED,...state.wanted];
+  return head(false)+`<div class="content"><button class="back" onclick="go('more')">← Back to services</button>
+    <div class="hero"><h1>Wanted Board.</h1><p>Can't find it? Post what you need with your budget and let other students reply to you.</p></div>
+    ${items.map(x=>`<div class="card"><div class="l-title">🔎 ${x.title}</div><div class="l-sub">${x.owner} · budget up to ${money(x.budget)} · ${x.date}</div><button class="btn ghost" style="margin-top:9px;padding:8px;font-size:11px" onclick="toast('Reply sent — they will contact you on campus')">I can help</button></div>`).join('')}
+    <div class="box"><h3>Post a wanted request</h3><label>What are you looking for?</label><input id="w-title" placeholder="e.g. Second-hand calculator"><label>Budget (RM)</label><input id="w-budget" type="number" placeholder="40"><button class="btn" onclick="addWanted()">Post request</button></div>
+  </div>`;
+}
+function addWanted(){
+  const t=(document.getElementById('w-title')?.value||'').trim(), b=parseFloat(document.getElementById('w-budget')?.value)||0;
+  if(!t){toast('Tell us what you need');return}
+  state.wanted.unshift({id:'u'+Date.now(),title:t,budget:b,owner:state.user,date:'Today'});
+  save();render();toast('Wanted request posted');
+}
+function completeSwap(i){
+  if(!state.swapRequests[i])return;
+  state.swapRequests[i].status='Completed'; awardPoints('swap-'+state.swapRequests[i].id,15,'Successful swap');
+  save();render();
+}
+function completeRental(i){
+  if(!state.rentalRequests[i])return;
+  state.rentalRequests[i].status='Returned · deposit back'; awardPoints('rental-'+state.rentalRequests[i].id,10,'Rental returned');
+  save();render();
+}
+function completeClaim(i){
+  if(!state.claims[i])return;
+  state.claims[i].status='Completed'; awardPoints('free-'+state.claims[i].id,20,'Free giveaway');
+  save();render();
+}
+function completeOrder(i){
+  const o=state.orders[i]; if(!o||o.status!=='Paid · held')return;
+  o.status='Released · awaiting reviews';
+  awardPoints('sale-'+(o.id||i),10,'Successful sale');
+  save();render();toast('Handover confirmed — payment released to seller');
+}
+function rateTrade(i,side,n){
+  const o=state.orders[i]; if(!o)return;
+  if(side==='seller') o.rateYou=n; else o.rateMe=n;
+  if(o.rateYou&&o.rateMe) o.status='Completed';
+  state.reviews[i]=o.rateYou||o.rateMe||n;
+  save();render();toast(side==='seller'?'Thanks — you rated the seller':'Seller rating recorded (demo)');
+}
+
+function report(id){
+  const x=findItem(id), rp=reportFor(x);
+  if(!rp) return head(false)+`<div class="content"><button class="back" onclick="go('home')">← Back to marketplace</button><div class="box"><h3>No inspection report</h3><p class="note">This item was not checked by Campus Connect.</p></div></div>`;
+  const back=String(id).startsWith('a')?'auction-'+id:'listing-'+id;
+  const color={A:'#0a7a3d',B:'#b97500',C:'#b4483f'}[rp.grade];
+  const label={A:'Like new',B:'Good',C:'Fair'}[rp.grade];
+  return head(false)+`<div class="content"><button class="back" onclick="go('${back}')">← Back to item</button>
+    <div class="report-card">
+      <div class="report-top"><div class="mark">C</div><div><b>CAMPUS CONNECT</b><small>AUTHENTICITY & CONDITION REPORT</small></div></div>
+      <div class="rep-item">${thumb(x)}<div><div class="l-title">${x.title}</div><div class="l-sub">${money(x.price)} · ${x.cond} · ${x.seller}</div></div></div>
+      <div class="rep-grade" style="border-color:${color}"><div class="grade-big" style="background:${color}">${rp.grade}</div><div><b style="color:${color}">Grade ${rp.grade} · ${label}</b><small>${rp.rows[0][1]} · ${rp.rows[3][1]}</small></div></div>
+      <div class="rep-code">Report code <b>${rp.code}</b> · issued ${rp.date}</div>
+      <div class="rep-rows">${rp.rows.map(([k,v])=>`<div class="row"><span>${k}</span><b>✓ ${v}</b></div>`).join('')}</div>
+      <div class="rep-fee"><div class="row"><span>Inspection fee</span><b>1% · ${money(rp.fee)} (seller pays)</b></div><div class="row"><span>Checked by</span><b>${rp.inspector}</b></div></div>
+      <div class="rep-foot">Checked in person at a campus inspection point before handover. Valid for this item and this seller only.</div>
+    </div>
+    <button class="btn ghost" onclick="copyReport('${rp.code}')">Copy report code</button>
+  </div>`;
+}
+
+/* ---------- Saved items, messages inbox ---------- */
+function saved(){
+  const items=allItems().filter(x=>isFav(x.id));
+  return head(false)+`<div class="content"><button class="back" onclick="go('home')">← Back to marketplace</button>
+    <div class="sec-title">Saved items <span>${items.length} item(s)</span></div>
+    ${items.length?items.map(x=>`<div class="card listing" onclick="go('listing-${x.id}')">${thumb(x)}<button class="fav-btn on" onclick="event.stopPropagation();toggleFav('${x.id}')" title="Remove">♥</button><div class="l-meta"><div class="l-title">${x.title}</div><div class="l-sub">${x.cond} · ${x.seller}</div><div class="l-price">${money(x.price)}</div></div></div>`).join(''):`<div class="box" style="text-align:center;padding:35px 20px"><div style="font-size:40px">♡</div><h3 style="margin-top:10px">Nothing saved yet</h3><p class="note">Tap the heart on any listing to keep it here for later.</p><button class="btn" onclick="go('home')">Explore listings</button></div>`}
+  </div>`;
+}
+function messages(){
+  return head(false)+`<div class="content"><div class="sec-title">Messages <span>${state.threads.length} chat(s)</span></div>
+    ${state.threads.length?`<div class="msg-list">${state.threads.map(t=>{
+      const last=t.msgs[t.msgs.length-1]; const x=findItem(t.itemId);
+      return `<div class="card listing" onclick="go('chat-${t.id}')">${thumb(x)}<div class="l-meta"><div class="l-title">${t.seller}</div><div class="l-sub">${x.title}</div><div class="l-sub">${last?(last.from==='me'?'You: ':'')+last.text:'Start the conversation'}</div></div></div>`;
+    }).join('')}</div>`:`<div class="box" style="text-align:center;padding:35px 20px"><div style="font-size:40px">💬</div><h3 style="margin-top:10px">No messages yet</h3><p class="note">Open any item and tap "Message seller" to start a chat.</p><button class="btn" onclick="go('home')">Find something</button></div>`}
+  </div>`;
+}
+function chat(tid){
+  const t=state.threads.find(x=>x.id===tid);
+  if(!t) return messages();
+  const x=findItem(t.itemId);
+  return head(false)+`<div class="content"><button class="back" onclick="go('messages')">← All messages</button>
+    <div class="card" style="display:flex;gap:12px;align-items:center">${thumb(x)}<div class="l-meta"><div class="l-title">${t.seller}</div><div class="l-sub">${x.title} · ${money(x.price)}</div></div><button class="btn ghost" style="width:auto;margin:0;padding:8px 12px;font-size:11px;white-space:nowrap" onclick="go('listing-${x.id}')">View item</button></div>
+    <div class="box"><div class="chat-thread">${t.msgs.length?t.msgs.map(m=>`<div class="bubble ${m.from==='me'?'me':'them'}">${escapeHtml(m.text)}<span class="tm">${m.time}</span></div>`).join(''):'<p class="note" style="text-align:center">Say hello and ask about the item.</p>'}</div>
+      <div class="chat-input-row"><input id="msgInput" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendMsg('${t.id}')"><button class="btn" onclick="sendMsg('${t.id}')">Send</button></div>
+      <p class="note">Demo chat — the seller reply is simulated on this device.</p>
+    </div>
+  </div>`;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function render(){
+  let r=route();
+  if(!state.authed && r!=='auth') r='auth';
+  if(state.authed && !state.verified && r!=='verify-id') r='verify-id';
+  const pages={auth,home,post,trades,profile,verify,'verify-id':verifyId,auction:auctionList,more,fees:feeRules,swap,rental,free,wanted,graduation,saved,messages};
+  document.getElementById('app').innerHTML =
+    r.startsWith('report-')?report(r.slice(7)) :
+    r.startsWith('chat-')?chat(r.slice(5)) :
+    r.startsWith('listing-')?listing(r.split('-')[1]) :
+    r.startsWith('checkout-')?checkout(r.split('-')[1]) :
+    r.startsWith('auction-')?auctionDetail(r.split('-')[1]) :
+    (pages[r]||home)();
+  nav(r);
+  if(r==='post') updateFee();
+  if(r==='swap'&&state.swapTarget) swapFee();
+  if(r==='rental'&&state.rentTarget) rentFee();
+}
+window.addEventListener('hashchange',()=>{state.step=state.step||1;save();render()});
+save();
+render();
+</script>
+</body>
+</html>
